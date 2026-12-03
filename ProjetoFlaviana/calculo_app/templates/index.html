@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cálculo: funções, limites, derivadas e integrais</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topo">
+    <div>
+      <h1>Cálculo</h1>
+      <p class="lema">Digite uma função e veja o cálculo e o gráfico.</p>
+    </div>
+    <nav class="abas" role="tablist" aria-label="Módulos">
+      <button role="tab" id="aba-funcoes" data-mod="funcoes" aria-selected="true"><span class="glifo">f(x)</span>Funções</button>
+      <button role="tab" id="aba-limites" data-mod="limites" aria-selected="false"><span class="glifo">lim</span>Limites</button>
+      <button role="tab" id="aba-derivadas" data-mod="derivadas" aria-selected="false"><span class="glifo">d/dx</span>Derivadas</button>
+      <button role="tab" id="aba-integrais" data-mod="integrais" aria-selected="false"><span class="glifo">∫</span>Integrais</button>
+    </nav>
+  </header>
+
+  <main class="area">
+    <div class="coluna">
+      <div class="teclado" role="group" aria-label="Atalhos de digitação">
+        <button type="button" data-ins="^">xⁿ</button>
+        <button type="button" data-ins="sqrt()">√</button>
+        <button type="button" data-ins="pi">π</button>
+        <button type="button" data-ins="e">e</button>
+        <button type="button" data-ins="sin()">sen</button>
+        <button type="button" data-ins="cos()">cos</button>
+        <button type="button" data-ins="tan()">tg</button>
+        <button type="button" data-ins="ln()">ln</button>
+        <button type="button" data-ins="abs()">|x|</button>
+        <button type="button" data-ins="oo">∞</button>
+      </div>
+      <p class="dica">Escreva como no caderno: <code>2x^2 + 3x</code>, <code>sen(x)/x</code>, <code>e^(-x)</code>, <code>raiz(x)</code>. Use vírgula ou ponto nos decimais.</p>
+
+      <!-- FUNÇÕES -->
+      <section class="painel" id="painel-funcoes" role="tabpanel" aria-labelledby="aba-funcoes" data-acento="funcoes">
+        <form id="form-funcoes" novalidate>
+          <div id="lista-funcoes"></div>
+          <button type="button" class="secundario" id="add-func">Adicionar outra função</button>
+          <div class="par">
+            <label>x mínimo<input type="text" id="f-x0" value="-6" inputmode="decimal"></label>
+            <label>x máximo<input type="text" id="f-x1" value="6" inputmode="decimal"></label>
+          </div>
+          <button class="principal" type="submit">Traçar gráfico</button>
+        </form>
+        <div class="exemplos" data-form="form-funcoes">
+          <span>Exemplos</span>
+          <button type="button" data-ex='["x^2 - 4"]'>x² − 4</button>
+          <button type="button" data-ex='["sen(x)","cos(x)"]'>sen e cos</button>
+          <button type="button" data-ex='["1/x"]'>1/x</button>
+          <button type="button" data-ex='["x^3 - 3x"]'>x³ − 3x</button>
+        </div>
+        <div class="saida" id="saida-funcoes" aria-live="polite"></div>
+      </section>
+
+      <!-- LIMITES -->
+      <section class="painel" id="painel-limites" role="tabpanel" aria-labelledby="aba-limites" data-acento="limites" hidden>
+        <form id="form-limites" novalidate>
+          <label>Função f(x)<input type="text" id="l-expr" data-math value="sen(x)/x" autocomplete="off" spellcheck="false"></label>
+          <div class="par">
+            <label>x tende a<input type="text" id="l-ponto" data-math value="0" autocomplete="off"></label>
+            <label>Por qual lado
+              <select id="l-dir">
+                <option value="ambos">Dos dois lados</option>
+                <option value="direita">Pela direita</option>
+                <option value="esquerda">Pela esquerda</option>
+              </select>
+            </label>
+          </div>
+          <p class="ajuda">Para o infinito, digite <code>oo</code> ou <code>-oo</code>.</p>
+          <button class="principal" type="submit">Calcular limite</button>
+        </form>
+        <div class="exemplos" data-form="form-limites">
+          <span>Exemplos</span>
+          <button type="button" data-ex='["sen(x)/x","0"]'>sen(x)/x em 0</button>
+          <button type="button" data-ex='["1/x","0"]'>1/x em 0</button>
+          <button type="button" data-ex='["(2x+1)/(x-3)","oo"]'>(2x+1)/(x−3) no ∞</button>
+          <button type="button" data-ex='["(x^2-1)/(x-1)","1"]'>(x²−1)/(x−1) em 1</button>
+        </div>
+        <div class="saida" id="saida-limites" aria-live="polite"></div>
+      </section>
+
+      <!-- DERIVADAS -->
+      <section class="painel" id="painel-derivadas" role="tabpanel" aria-labelledby="aba-derivadas" data-acento="derivadas" hidden>
+        <form id="form-derivadas" novalidate>
+          <label>Função f(x)<input type="text" id="d-expr" data-math value="x^3 - 3x" autocomplete="off" spellcheck="false"></label>
+          <div class="par">
+            <label>Ordem da derivada<input type="number" id="d-ordem" value="1" min="1" max="5"></label>
+            <label>Ponto x = a (opcional)<input type="text" id="d-ponto" data-math value="1" autocomplete="off"></label>
+          </div>
+          <button class="principal" type="submit">Derivar</button>
+        </form>
+        <div class="exemplos" data-form="form-derivadas">
+          <span>Exemplos</span>
+          <button type="button" data-ex='["x^3 - 3x","1","1"]'>x³ − 3x</button>
+          <button type="button" data-ex='["x*e^x","1",""]'>x·eˣ</button>
+          <button type="button" data-ex='["sen(x)*cos(x)","2","0"]'>sen·cos, 2ª ordem</button>
+          <button type="button" data-ex='["ln(x^2+1)","1","2"]'>ln(x²+1)</button>
+        </div>
+        <div class="saida" id="saida-derivadas" aria-live="polite"></div>
+      </section>
+
+      <!-- INTEGRAIS -->
+      <section class="painel" id="painel-integrais" role="tabpanel" aria-labelledby="aba-integrais" data-acento="integrais" hidden>
+        <form id="form-integrais" novalidate>
+          <label>Função f(x)<input type="text" id="i-expr" data-math value="x^2" autocomplete="off" spellcheck="false"></label>
+          <fieldset class="tipo">
+            <legend>Tipo de integral</legend>
+            <label><input type="radio" name="i-tipo" value="indefinida" checked> Indefinida</label>
+            <label><input type="radio" name="i-tipo" value="definida"> Definida</label>
+          </fieldset>
+          <div class="par" id="i-limites" hidden>
+            <label>Limite inferior a<input type="text" id="i-a" data-math value="0" autocomplete="off"></label>
+            <label>Limite superior b<input type="text" id="i-b" data-math value="3" autocomplete="off"></label>
+          </div>
+          <button class="principal" type="submit">Integrar</button>
+        </form>
+        <div class="exemplos" data-form="form-integrais">
+          <span>Exemplos</span>
+          <button type="button" data-ex='["x*cos(x)","indefinida","0","3"]'>x·cos(x)</button>
+          <button type="button" data-ex='["x^2","definida","0","3"]'>x² de 0 a 3</button>
+          <button type="button" data-ex='["sen(x)","definida","0","pi"]'>sen(x) de 0 a π</button>
+          <button type="button" data-ex='["e^(-x^2)","definida","-oo","oo"]'>e^(−x²) no ℝ</button>
+        </div>
+        <div class="saida" id="saida-integrais" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <aside class="plano" aria-label="Plano cartesiano">
+      <canvas id="plano" role="img" aria-label="Plano cartesiano com o gráfico da função"></canvas>
+      <div class="barra-plano">
+        <span id="leitura" class="leitura">Arraste para mover e role para ampliar.</span>
+        <span class="zoom">
+          <button type="button" id="z-menos" aria-label="Afastar">−</button>
+          <button type="button" id="z-mais" aria-label="Aproximar">+</button>
+          <button type="button" id="z-reset">Reiniciar</button>
+        </span>
+      </div>
+    </aside>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

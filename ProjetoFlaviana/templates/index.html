@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR" data-motor-math="{{ motor_matematico }}" data-mathjax-src="{{ url_for('static', filename='vendor/mathjax/tex-chtml.js') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora: funções, limites, derivadas e integrais</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/katex/katex.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a class="pular" href="#area">Ir para o conteúdo</a>
+  <noscript><p class="erro">Esta plataforma precisa de JavaScript para calcular e desenhar gráficos.</p></noscript>
+  <header class="topo">
+    <div class="marca">
+      <span class="marca-sinal" aria-hidden="true">∫</span>
+      <div>
+        <h1>Calculadora</h1>
+        <p class="lema">Digite uma função e veja o cálculo, a resolução passo a passo e o gráfico.</p>
+      </div>
+    </div>
+    <div class="topo-controles">
+    <nav class="abas" role="tablist" aria-label="Módulos" aria-orientation="horizontal">
+      <button type="button" role="tab" id="aba-funcoes" data-mod="funcoes" aria-selected="true" aria-controls="painel-funcoes" tabindex="0"><span class="glifo">f(x)</span>Funções</button>
+      <button type="button" role="tab" id="aba-limites" data-mod="limites" aria-selected="false" aria-controls="painel-limites" tabindex="-1"><span class="glifo">lim</span>Limites</button>
+      <button type="button" role="tab" id="aba-derivadas" data-mod="derivadas" aria-selected="false" aria-controls="painel-derivadas" tabindex="-1"><span class="glifo">d/dx</span>Derivadas</button>
+      <button type="button" role="tab" id="aba-integrais" data-mod="integrais" aria-selected="false" aria-controls="painel-integrais" tabindex="-1"><span class="glifo">∫</span>Integrais</button>
+    </nav>
+    <div class="acoes-gerais" role="group" aria-label="Ações dos resultados">
+      <button type="button" id="copiar-resultados">Copiar resultados</button>
+      <button type="button" id="imprimir-relatorio">Imprimir / salvar PDF</button>
+    </div>
+    </div>
+  </header>
+
+  <main class="area" id="area" data-mod="funcoes" tabindex="-1">
+    <div class="coluna">
+
+      <!-- FUNÇÕES -->
+      <section class="painel" id="painel-funcoes" role="tabpanel" aria-labelledby="aba-funcoes" data-acento="funcoes">
+        <details class="tipos" id="tipos" open>
+          <summary>Escolher um tipo de função <small>(opcional)</small></summary>
+          <div class="tipos-grade" id="tipos-grade" role="group" aria-label="Tipos de função"></div>
+          <div class="tipo-detalhe" id="tipo-detalhe" hidden></div>
+        </details>
+        <form id="form-funcoes" novalidate>
+          <div id="lista-funcoes"></div>
+          <button type="button" class="secundario" id="add-func">Adicionar outra função</button>
+          <div class="par">
+            <label>x mínimo<input type="text" id="f-x0" value="-6" inputmode="decimal"></label>
+            <label>x máximo<input type="text" id="f-x1" value="6" inputmode="decimal"></label>
+          </div>
+          <button class="principal" type="submit">Traçar gráfico</button>
+        </form>
+      </section>
+
+      <!-- LIMITES -->
+      <section class="painel" id="painel-limites" role="tabpanel" aria-labelledby="aba-limites" data-acento="limites" hidden>
+        <form id="form-limites" novalidate>
+          <label>Função f(x)<input type="text" id="l-expr" data-math value="sen(x)/x" autocomplete="off" spellcheck="false" aria-describedby="l-ajuda"></label>
+          <div class="par">
+            <label>x tende a<input type="text" id="l-ponto" data-math value="0" autocomplete="off"></label>
+            <label>Por qual lado
+              <select id="l-dir">
+                <option value="ambos">Dos dois lados</option>
+                <option value="direita">Pela direita</option>
+                <option value="esquerda">Pela esquerda</option>
+              </select>
+            </label>
+          </div>
+          <p class="ajuda" id="l-ajuda">Para o infinito, digite <code>oo</code> ou <code>-oo</code>. A função precisa usar apenas a variável <code>x</code>.</p>
+          <button class="principal" type="submit">Calcular limite</button>
+        </form>
+      </section>
+
+      <!-- DERIVADAS -->
+      <section class="painel" id="painel-derivadas" role="tabpanel" aria-labelledby="aba-derivadas" data-acento="derivadas" hidden>
+        <form id="form-derivadas" novalidate>
+          <label>Função f(x)<input type="text" id="d-expr" data-math value="x^3 - 3x" autocomplete="off" spellcheck="false" aria-describedby="d-ajuda"></label>
+          <div class="par">
+            <label>Ordem da derivada <span class="opcional">1 a 5</span><input type="number" id="d-ordem" value="1" min="1" max="5" step="1" inputmode="numeric" aria-describedby="d-ajuda"></label>
+            <label>Ponto x = a <span class="opcional">opcional</span><input type="text" id="d-ponto" data-math value="" placeholder="ex.: 1" autocomplete="off" aria-describedby="d-ajuda"></label>
+          </div>
+          <p class="ajuda" id="d-ajuda">Deixe o ponto <strong>vazio</strong> para obter só a derivada simbólica. Com um ponto, mostramos também f(a), a derivada em a e a reta tangente (que usa sempre a 1ª derivada de f).</p>
+          <button class="principal" type="submit">Derivar</button>
+        </form>
+      </section>
+
+      <!-- INTEGRAIS -->
+      <section class="painel" id="painel-integrais" role="tabpanel" aria-labelledby="aba-integrais" data-acento="integrais" hidden>
+        <form id="form-integrais" novalidate>
+          <label>Função f(x)<input type="text" id="i-expr" data-math value="x^2" autocomplete="off" spellcheck="false" aria-describedby="i-ajuda"></label>
+          <fieldset class="tipo">
+            <legend>Tipo de integral</legend>
+            <label><input type="radio" name="i-tipo" value="indefinida" checked> Indefinida</label>
+            <label><input type="radio" name="i-tipo" value="definida"> Definida</label>
+          </fieldset>
+          <div class="par" id="i-limites" hidden>
+            <label>Limite inferior a<input type="text" id="i-a" data-math value="0" autocomplete="off"></label>
+            <label>Limite superior b<input type="text" id="i-b" data-math value="3" autocomplete="off"></label>
+          </div>
+          <p class="ajuda" id="i-ajuda">A constante de integração <code>C</code> aparece no resultado das integrais indefinidas; não a digite na função.</p>
+          <button class="principal" type="submit">Integrar</button>
+        </form>
+        <details class="conferir" id="conferir">
+          <summary>Conferir a minha resposta <small>(opcional)</small></summary>
+          <form id="form-conferir" novalidate>
+            <p class="ajuda" id="c-ajuda">Digite a primitiva que você encontrou (pode terminar em <code>+ C</code>). Usamos a função do campo acima. Para comparar duas primitivas, preencha também o segundo campo.</p>
+            <label>Minha primitiva <input type="text" id="c-resp" data-math value="" placeholder="ex.: (2x-1)·e^(2x)/4 + C" autocomplete="off" spellcheck="false" aria-describedby="c-ajuda"></label>
+            <label>Outra primitiva para comparar <span class="opcional">opcional</span><input type="text" id="c-resp2" data-math value="" autocomplete="off" spellcheck="false"></label>
+            <button class="principal" type="submit">Conferir</button>
+          </form>
+          <div id="saida-conferir" class="saida" aria-live="polite"></div>
+        </details>
+      </section>
+
+    </div>
+
+    <div class="mk" id="mk" aria-label="Teclado matemático"></div>
+
+    <div class="direita" id="direita">
+    <section class="bloco" id="bloco-plano" aria-label="Gráfico">
+      <div class="bloco-cab">
+        <h2 class="bloco-titulo">Gráfico <span class="bloco-resumo" id="plano-resumo"></span></h2>
+        <button type="button" class="bloco-toggle" id="plano-toggle" aria-expanded="true" aria-controls="plano-corpo">
+          <svg class="ico-min" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="ico-exp" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="rot">Minimizar gráfico</span>
+        </button>
+      </div>
+      <div class="bloco-corpo plano-corpo" id="plano-corpo">
+        <canvas id="plano" role="img" aria-label="Plano cartesiano com o gráfico da função"></canvas>
+        <div class="barra-plano">
+          <span id="leitura" class="leitura">Arraste para mover e role para ampliar.</span>
+          <span class="zoom">
+            <button type="button" id="z-menos" aria-label="Afastar">−</button>
+            <button type="button" id="z-mais" aria-label="Aproximar">+</button>
+            <button type="button" id="z-reset">Reiniciar</button>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="bloco" id="bloco-resultados" aria-label="Resultados">
+      <div class="bloco-cab">
+        <h2 class="bloco-titulo">Resultados <span class="bloco-resumo" id="resultados-resumo"></span></h2>
+        <button type="button" class="bloco-toggle" id="resultados-toggle" aria-expanded="true" aria-controls="resultados-corpo">
+          <svg class="ico-min" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="ico-exp" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="rot">Minimizar resultados</span>
+        </button>
+      </div>
+      <div class="bloco-corpo" id="resultados-corpo">
+        <p class="vazio" id="resultados-vazio">Faça um cálculo para ver o resultado aqui.</p>
+        <div class="saida" id="saida-funcoes" aria-live="polite"></div>
+        <div class="saida" id="saida-limites" aria-live="polite" hidden></div>
+        <div class="saida" id="saida-derivadas" aria-live="polite" hidden></div>
+        <div class="saida" id="saida-integrais" aria-live="polite" hidden></div>
+      </div>
+    </section>
+
+    <section class="bloco" id="bloco-historico" aria-label="Histórico de cálculos">
+      <div class="bloco-cab">
+        <h2 class="bloco-titulo">Histórico <span class="bloco-resumo" id="historico-resumo"></span></h2>
+        <button type="button" class="bloco-toggle" id="historico-toggle" aria-expanded="true" aria-controls="historico-corpo">
+          <svg class="ico-min" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="ico-exp" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="rot">Minimizar histórico</span>
+        </button>
+      </div>
+      <div class="bloco-corpo" id="historico-corpo">
+        <ol id="lista-historico" class="historico-lista"><li>Nenhum cálculo salvo nesta sessão.</li></ol>
+        <button type="button" class="secundario" id="limpar-historico">Limpar histórico</button>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='vendor/katex/katex.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='matematica.js') }}"></script>
+  <script src="{{ url_for('static', filename='teclado.js') }}"></script>
+  <script src="{{ url_for('static', filename='tipos.js') }}"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
